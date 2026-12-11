@@ -12,7 +12,7 @@
 
 [![CI](https://github.com/KennethSunnn/synchera-quant/actions/workflows/ci.yml/badge.svg)](https://github.com/KennethSunnn/synchera-quant/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Pure NumPy / Stdlib](https://img.shields.io/badge/Core-Stdlib%20%2B%20Pure%20NumPy-informational.svg)](#开源模块一览)
 
 </div>
