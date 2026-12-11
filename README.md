@@ -1,88 +1,162 @@
 <div align="center">
 
-<img src="./assets/og-card.png" alt="SynchEra — Cross-Market Quantitative Screening & Forward Research" width="760" />
+<img src="./assets/preview-alphas.png" alt="SynchEra — Blind-Vault Alpha Pipeline & Forward Tracking" width="820" />
 
-# SynchEra · 衍相
+# SynchEra Quant · 衍相
 
-**Free, no-login cross-market quantitative screening & tamper-evident forward research across China A-Shares, US Equities, and Hong Kong Stocks.**
+**Anti-lookahead fuzzing, 27 pure-NumPy causal quant math primitives (including online Oja PCA & sparse graph ops), and zero-dependency SHA-256 tamper-evident forward ledger verification.**
 
-[Live Platform (EN)](https://www.synchera.cn/?lang=en) · [中文入口](https://www.synchera.cn/?lang=zh) · [Global Market Pulse](https://www.synchera.cn/pulse?lang=en) · [Sector Heatmap](https://www.synchera.cn/heatmap?lang=en) · [Forward Alphas](https://www.synchera.cn/alphas?lang=en)
+[Live Platform (EN)](https://www.synchera.cn/?lang=en) · [中文入口](https://www.synchera.cn/?lang=zh) · [Global Pulse & AI Power Meter](https://www.synchera.cn/pulse?lang=en) · [Forward Alphas](https://www.synchera.cn/alphas?lang=en) · [Stock Inspection (NVDA)](https://www.synchera.cn/stock/us/NVDA?lang=en)
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
+[![CI](https://github.com/KennethSunnn/synchera-quant/actions/workflows/ci.yml/badge.svg)](https://github.com/KennethSunnn/synchera-quant/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
-[![Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Stdlib)-informational.svg)](#tamper-evident-forward-ledger-verifier)
+[![Pure NumPy / Stdlib](https://img.shields.io/badge/Core-Stdlib%20%2B%20Pure%20NumPy-informational.svg)](#whats-inside)
 
 </div>
 
 ---
 
-## Why SynchEra?
+## The Problem This Solves
 
-Most retail stock tools show price charts and opaque scores. Most quantitative backtests suffer from look-ahead bias, survivorship bias, or quiet post-hoc edits when live performance turns ugly.
+Most quantitative backtests fail in live trading for two boring, preventable reasons:
 
-**SynchEra** explores a more transparent approach to public quantitative research:
+1. **Subtle look-ahead leakage** — full-sample Z-scores, full-period SVD/PCA neutralization, or centered rolling windows quietly leak future information into day `t`.
+2. **Silent post-hoc drift** — when a forward paper track record turns ugly, historical rows get "re-exported" or dropped.
 
-1. **Gate-by-Gate Stock Inspection** — Search any covered stock across China A-Shares (5,300+), US Equities (5,500+), and core Hong Kong equities to see which objective fundamental, liquidity, and risk-control gates it passes or fails.
-   - Try direct examples: [NVDA](https://www.synchera.cn/stock/us/NVDA?lang=en) · [AAPL](https://www.synchera.cn/stock/us/AAPL?lang=en) · [600519.SH (Moutai)](https://www.synchera.cn/stock/cn/600519.SH) · [00700 (Tencent)](https://www.synchera.cn/stock/hk/00700)
-2. **Global Market Pulse & Regime Thermometer** — Track cross-market risk appetite (equities, rates, gold, crude, FX) and see whether the current regime favors trend, range rotation, or defense: [Open Pulse](https://www.synchera.cn/pulse?lang=en).
-3. **Cross-Market Sector Heatmap** — Visualize daily sector leadership and turnover distribution across CN, US, and HK markets: [Open Heatmap](https://www.synchera.cn/heatmap?lang=en).
-4. **Tamper-Evident Forward Tracking** — Models graduate through a strict three-stage anti-leakage pipeline (*Development → Sealed Out-of-Sample Blind Box → Forward Paper Ledger*) and are tracked forward daily with SHA-256 hash chaining: [View Forward Alphas](https://www.synchera.cn/alphas?lang=en).
+**`synchera-quant`** gives you three lightweight, drop-in engineering guardrails extracted from our live cross-market research platform ([www.synchera.cn](https://www.synchera.cn/?lang=en))—without dragging in heavy backtesting frameworks.
 
 ---
 
-## What Is Open-Sourced Here?
+## What's Inside
 
-This repository hosts the public documentation and a **zero-dependency SHA-256 hash-chain forward ledger verifier** (`ledger_verifier/`), designed for any quantitative researcher who wants provable, append-only forward performance records that cannot be silently altered after the fact.
+| Module | Dependencies | What It Does |
+|---|---|---|
+| [`leak_fuzzer/`](./leak_fuzzer/) | NumPy | **Bit-exact look-ahead bias fuzzer.** Mutates future rows (`t > t_cut`) across multiple cut points with extreme shocks and asserts `output[:t_cut + 1]` is bit-identical (`atol=1e-12`). Plugs straight into `pytest`. |
+| [`causal_ops/`](./causal_ops/) | Pure NumPy *(no pandas)* | **27 causal-by-construction math primitives**: O(1) prefix-sum rolling calculus (`ts_diff`, `ts_accel`, `ts_corr`, `ts_beta`), **online causal Oja PCA** (`pca_resid`, replacing leaky full-period SVD), sparse graph propagation (`mat_peer`, `mat_up`, `mat_dn`, `mat_diff_peer`), and cross-sectional ops. |
+| [`ledger_verifier/`](./ledger_verifier/) | **Zero (Stdlib only)** | **SHA-256 hash-chained forward ledger verifier.** Append-only JSONL performance records where modifying, deleting, or reordering a single past day breaks the chain immediately. |
 
-> **Scope note:** Proprietary signal formulas, internal execution adapters, and private portfolio configurations are intentionally kept private. This repository contains only open methodology and standalone verification tooling.
-
-### Core Idea: Hash-Chained Forward Ledgers
-
-Each daily record in a JSONL forward ledger binds:
-- `prev_hash`: the SHA-256 digest of the previous trading day's record (`"GENESIS"` for day 1),
-- `body`: canonicalized (`sort_keys=True`) JSON payload containing date, strategy/book NAV, daily return, and metadata,
-- `hash`: `SHA-256(prev_hash + canonical_json(body))`.
-
-If a single digit of any historical return, date, or position count is modified later—or if an unfavorable day is deleted or reordered—the entire downstream hash chain breaks immediately.
+> **Scope note:** Proprietary alpha formulas, private market datasets, and internal execution adapters stay private. Everything in this repo is standalone, general-purpose verification and causal math tooling you can use in your own quant stack.
 
 ---
 
-## Tamper-Evident Forward Ledger Verifier
-
-Requires **Python 3.9+** and **zero third-party packages**.
-
-### 1. Verify the included sample ledger
+## 30-Second Quickstart
 
 ```bash
-python -m ledger_verifier verify examples/sample_forward_ledger.jsonl
+git clone https://github.com/KennethSunnn/synchera-quant.git
+cd synchera-quant
+pip install -e ".[math]"      # installs numpy only (ledger_verifier needs nothing)
 ```
 
-Expected output:
+### 1. Catch Subtle Look-Ahead Bugs in One Line (`leak_fuzzer`)
+
+Run the built-in benchmark comparing 3 classic leaky implementations against their causal replacements:
+
+```bash
+python examples/catch_subtle_leaks.py
+```
+
+Output:
 
 ```text
-[OK] Verified 5 records | genesis -> 2026-12-08 | tip=<sha256...>
+=== Bit-Exact Look-Ahead Bias Audit ===
+STATUS   FACTOR                       FIRST_LEAK_T   MAX_DRIFT
+-----------------------------------------------------------------
+LEAK     buggy_full_sample_zscore     0              4.65e+00
+LEAK     buggy_full_period_svd_pca    0              3.53e-02
+LEAK     buggy_centered_rolling       30             1.64e+01
+PASS     causal_ts_zscore(20)         -              0.00e+00
+PASS     causal_oja_pca_resid         -              0.00e+00
+PASS     causal_ts_ema(20)            -              0.00e+00
+PASS     causal_cs_zscore             -              0.00e+00
+-----------------------------------------------------------------
+Summary: 4/7 passed | 3 leaked
 ```
 
-### 2. Append a new trading day to your own ledger
+Drop it directly into your `pytest` CI pipeline to guard any factor or ML feature pipeline:
+
+```python
+import numpy as np
+from leak_fuzzer import assert_no_future_leak
+from causal_ops import op_pca_resid, op_ts_ema, op_cs_rank
+
+def my_alpha(panel: np.ndarray) -> np.ndarray:
+    # Online causal Oja PCA + causal EMA + daily cross-sectional rank
+    return op_cs_rank(op_pca_resid(op_ts_ema(panel, 20)))
+
+rng = np.random.default_rng(42)
+assert_no_future_leak(my_alpha, rng.normal(size=(120, 50)))  # raises FutureLeakError if drift > 1e-12
+```
+
+### 2. Sparse Graph Propagation & Causal Math Primitives (`causal_ops`)
+
+Model sector peers, supply-chain spillover, or upstream/downstream squeeze cleanly with **zero pandas dependency** and **zero look-ahead**:
+
+```python
+import numpy as np
+from causal_ops import GraphContext, build_primitive_table
+
+# Directed (target, source) edges for N assets
+graph = GraphContext.from_edges(
+    n_nodes=40,
+    peer_edges=[(i, (i + 1) % 40) for i in range(40)],
+    up_edges=[(10, 0), (11, 1)],  # downstream <- upstream
+)
+ops = build_primitive_table(graph)
+
+X = np.random.default_rng(0).normal(size=(250, 40))
+# 2-hop peer diffusion residualized against online causal market factor
+signal = ops["cs_rank"](ops["pca_resid"](ops["mat_peer"](ops["mat_peer"](X))))
+```
+
+All 27 primitives included:
+- **Time-series calculus (8)**: `ts_diff`, `ts_accel`, `ts_ema`, `ts_std`, `ts_zscore`, `ts_rank`, `ts_corr`, `ts_beta`
+- **Linear algebra, Online PCA & Graph ops (6)**: `cs_resid`, `pca_resid` (Oja online PCA), `mat_peer`, `mat_up`, `mat_dn`, `mat_diff_peer`
+- **Cross-sectional & Gating (13)**: `cs_rank`, `cs_zscore`, `cs_demean`, `sign`, `log1p_abs`, `clip_z`, `pow_sign`, `where`, `min`, `max`, `sqrt`, `abs`, `clip01`
+
+### 3. Verify a Tamper-Evident Forward Ledger (`ledger_verifier`, Zero Dependencies)
+
+Each daily JSONL record binds `hash = SHA-256(prev_hash + canonical_json(body))`:
 
 ```bash
-python -m ledger_verifier append my_ledger.jsonl \
-  --date 2026-12-10 \
-  --nav 1.0245 \
-  --daily-return 0.0082 \
-  --regime trend \
-  --note "forward session close"
+# Verify the included sample ledger (pure stdlib, no pip install required)
+python -m ledger_verifier verify examples/sample_forward_ledger.jsonl
+# -> [OK] Verified 5 records | 2026-12-02 -> 2026-12-08 | mdd=0.52% | tip=5facc382470929ae...
+
+# Append a new trading day to your own forward ledger
+python -m ledger_verifier append my_ledger.jsonl --date 2026-12-11 --nav 1.0142 --ret 0.0038
 ```
 
-### 3. Simulate tampering and watch detection catch it
+---
 
-```bash
-python -m ledger_verifier tamper-demo examples/sample_forward_ledger.jsonl
-```
+## Live Public Research Platform: SynchEra
 
-### 4. Run tests
+These guardrails power our free, no-login public quantitative research station at **[www.synchera.cn](https://www.synchera.cn/?lang=en)** covering **China A-Shares (5,300+)**, **US Equities (5,500+)**, and **Core Hong Kong Equities**:
+
+<table>
+  <tr>
+    <td width="50%">
+      <a href="https://www.synchera.cn/pulse?lang=en">
+        <img src="./assets/preview-pulse.png" alt="Global Market Pulse & US AI Data Center Power Meter" />
+      </a>
+      <br />
+      <strong>Global Market Pulse & U.S. AI Data Center Power Meter</strong> — Cross-asset regime thermometer (37 live macro/equity feeds) + regional US grid load tracking (PJM, ERCOT, SOCO vs US48).
+    </td>
+    <td width="50%">
+      <a href="https://www.synchera.cn/stock/us/NVDA?lang=en">
+        <img src="./assets/preview-stock.png" alt="Cross-Market Stock Inspection Terminal" />
+      </a>
+      <br />
+      <strong>Cross-Market Stock Inspection</strong> — Intraday VWAP, chip cost distribution, short pressure, insider/13F consensus, and objective risk gates across CN / US / HK. Try <a href="https://www.synchera.cn/stock/us/NVDA?lang=en">NVDA</a> · <a href="https://www.synchera.cn/stock/cn/600519.SH">600519.SH</a> · <a href="https://www.synchera.cn/stock/hk/00700">00700</a>.
+    </td>
+  </tr>
+</table>
+
+---
+
+## Running the Test Suite
 
 ```bash
 python -m unittest discover -s tests -v
@@ -90,20 +164,10 @@ python -m unittest discover -s tests -v
 
 ---
 
-## Design Principles
-
-- **Point-in-Time Discipline**: Historical analysis avoids future financial filings and uses adjusted price series consistently.
-- **Hard Guardrails Separated from Signals**: Risk filters (liquidity, corporate distress flags, drawdown brakes) are isolated from alpha ranking logic.
-- **Privacy & Compliance First**: The public web portal operates behind a read-only isolated gateway with no user accounts required.
-
----
-
 ## Disclaimer
 
-SynchEra and all tools in this repository are provided strictly for **public quantitative research, educational demonstration, and technical verification**. Nothing on [www.synchera.cn](https://www.synchera.cn/?lang=en) or in this repository constitutes investment advice, solicitation, or a recommendation to buy or sell any security. Markets involve risk; make all financial decisions independently.
-
----
+This repository and [www.synchera.cn](https://www.synchera.cn/?lang=en) are provided strictly for quantitative research, software verification, and educational purposes. Nothing herein constitutes investment advice, a recommendation, or a solicitation to buy or sell any security.
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+MIT License — see [LICENSE](./LICENSE).

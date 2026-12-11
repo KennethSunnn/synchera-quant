@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "synchera-quant"
+version = "0.2.0"
+description = "Anti-lookahead fuzzing, 27 pure-NumPy causal quant math primitives, and zero-dependency SHA-256 tamper-evident forward ledger verification."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+keywords = [
+    "quantitative-finance",
+    "algorithmic-trading",
+    "backtesting",
+    "lookahead-bias",
+    "causal-inference",
+    "hash-chain",
+    "audit",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Software Development :: Testing",
+]
+# Core ledger_verifier has zero third-party dependencies.
+dependencies = []
+
+[project.optional-dependencies]
+math = ["numpy>=1.23"]
+fast-graph = ["numpy>=1.23", "scipy>=1.10"]
+dev = ["numpy>=1.23", "pytest>=7.0"]
+
+[project.scripts]
+synchera-verify = "ledger_verifier.hash_chain:main"
+synchera-fuzz = "leak_fuzzer.__main__:main"
+
+[project.urls]
+Homepage = "https://www.synchera.cn/?lang=en"
+Repository = "https://github.com/KennethSunnn/synchera-quant"
+Issues = "https://github.com/KennethSunnn/synchera-quant/issues"
+
+[tool.setuptools.packages.find]
+include = ["ledger_verifier*", "leak_fuzzer*", "causal_ops*"]
