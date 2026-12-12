@@ -6,7 +6,7 @@
 
 **Anti-lookahead fuzzing, 27 pure-NumPy causal quant math primitives (including online Oja PCA & sparse graph ops), and zero-dependency SHA-256 tamper-evident forward ledger verification.**
 
-[Live Platform (EN)](https://www.synchera.cn/?lang=en) · [中文入口](https://www.synchera.cn/?lang=zh) · [Global Pulse & AI Power Meter](https://www.synchera.cn/pulse?lang=en) · [Forward Alphas](https://www.synchera.cn/alphas?lang=en) · [Stock Inspection (NVDA)](https://www.synchera.cn/stock/us/NVDA?lang=en)
+[Live Platform (EN)](https://www.synchera.cn/en/) · [中文入口](https://www.synchera.cn/) · [Global Pulse & AI Power Meter](https://www.synchera.cn/en/pulse) · [Forward Alphas](https://www.synchera.cn/en/alphas) · [Stock Inspection (NVDA)](https://www.synchera.cn/en/stock/us/NVDA)
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
@@ -26,7 +26,7 @@ Most quantitative backtests fail in live trading for two boring, preventable rea
 1. **Subtle look-ahead leakage** — full-sample Z-scores, full-period SVD/PCA neutralization, or centered rolling windows quietly leak future information into day `t`.
 2. **Silent post-hoc drift** — when a forward paper track record turns ugly, historical rows get "re-exported" or dropped.
 
-**`synchera-quant`** gives you three lightweight, drop-in engineering guardrails extracted from our live cross-market research platform ([www.synchera.cn](https://www.synchera.cn/?lang=en))—without dragging in heavy backtesting frameworks.
+**`synchera-quant`** gives you three lightweight, drop-in engineering guardrails extracted from our live cross-market research platform ([www.synchera.cn](https://www.synchera.cn/en/))—without dragging in heavy backtesting frameworks.
 
 ---
 
@@ -133,23 +133,23 @@ python -m ledger_verifier append my_ledger.jsonl --date 2026-12-11 --nav 1.0142 
 
 ## Live Public Research Platform: SynchEra
 
-These guardrails power our free, no-login public quantitative research station at **[www.synchera.cn](https://www.synchera.cn/?lang=en)** covering **China A-Shares (5,300+)**, **US Equities (5,500+)**, and **Core Hong Kong Equities**:
+These guardrails power our free, no-login public quantitative research station at **[www.synchera.cn](https://www.synchera.cn/en/)** covering **China A-Shares (5,300+)**, **US Equities (5,500+)**, and **Core Hong Kong Equities**:
 
 <table>
   <tr>
     <td width="50%">
-      <a href="https://www.synchera.cn/pulse?lang=en">
+      <a href="https://www.synchera.cn/en/pulse">
         <img src="./assets/preview-pulse.png" alt="Global Market Pulse & US AI Data Center Power Meter" />
       </a>
       <br />
       <strong>Global Market Pulse & U.S. AI Data Center Power Meter</strong> — Cross-asset regime thermometer (37 live macro/equity feeds) + regional US grid load tracking (PJM, ERCOT, SOCO vs US48).
     </td>
     <td width="50%">
-      <a href="https://www.synchera.cn/stock/us/NVDA?lang=en">
+      <a href="https://www.synchera.cn/en/stock/us/NVDA">
         <img src="./assets/preview-stock.png" alt="Cross-Market Stock Inspection Terminal" />
       </a>
       <br />
-      <strong>Cross-Market Stock Inspection</strong> — Intraday VWAP, chip cost distribution, short pressure, insider/13F consensus, and objective risk gates across CN / US / HK. Try <a href="https://www.synchera.cn/stock/us/NVDA?lang=en">NVDA</a> · <a href="https://www.synchera.cn/stock/cn/600519.SH">600519.SH</a> · <a href="https://www.synchera.cn/stock/hk/00700">00700</a>.
+      <strong>Cross-Market Stock Inspection</strong> — Intraday VWAP, chip cost distribution, short pressure, insider/13F consensus, and objective risk gates across CN / US / HK. Try <a href="https://www.synchera.cn/en/stock/us/NVDA">NVDA</a> · <a href="https://www.synchera.cn/stock/cn/600519.SH">600519.SH</a> · <a href="https://www.synchera.cn/stock/hk/00700">00700</a>.
     </td>
   </tr>
 </table>
@@ -166,7 +166,7 @@ python -m unittest discover -s tests -v
 
 ## Disclaimer
 
-This repository and [www.synchera.cn](https://www.synchera.cn/?lang=en) are provided strictly for quantitative research, software verification, and educational purposes. Nothing herein constitutes investment advice, a recommendation, or a solicitation to buy or sell any security.
+This repository and [www.synchera.cn](https://www.synchera.cn/en/) are provided strictly for quantitative research, software verification, and educational purposes. Nothing herein constitutes investment advice, a recommendation, or a solicitation to buy or sell any security.
 
 ## License
 
